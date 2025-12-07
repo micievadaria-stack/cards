@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Праздничные карты</title>
+<style>
+  /* Фон с градиентом от темно-синего к #4a148c */
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0d1b2a, #4a148c);
+    overflow-x: hidden;
+    color: #fff;
+    position: relative;
+  }
+
+  /* Снежинки */
+  @keyframes snow {
+    0% { transform: translateY(-10px); opacity: 1; }
+    100% { transform: translateY(100vh); opacity: 0; }
+  }
+
+  @keyframes spinSnow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    font-size: 20px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    animation: snow 10s linear infinite;
+  }
+
+  .tiny-snow {
+    position: absolute;
+    font-size: 6px;
+    color: #eee;
+    user-select: none;
+    pointer-events: none;
+    animation: spinSnow 4s linear infinite;
+  }
+
+  /* Заголовок чуть ярче и заметнее */
+  h1 {
+    margin: 40px auto 20px auto;
+    max-width: 900px;
+    text-align: center;
+    font-size: 2.5em;
+    background: linear-gradient(90deg, #4caf50, #81c784);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 1; /* чтобы был выше снежинок */
+  }
+
+  /* Ваша правка: кнопка */
+  #draw-button {
+    padding: 12px 24px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(135deg, #e91e63, #33691e);
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    margin: 0 auto 45px auto; /* больше отступ снизу */
+    display: block;
+    transition: transform 0.2s, background 0.3s;
+    position: relative;
+    z-index: 2;
+  }
+
+  #draw-button:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+  }
+
+  /* Контейнер для карт */
+  #cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+  }
+
+  /* Карточки */
+  .card {
+    width: 150px;
+    height: 220px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 10px;
+    opacity: 0;
+    transform: translateY(-50px) scale(0.8);
+    animation: fallAndGlow 1s forwards;
+  }
+
+  .card img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid #fff;
+  }
+
+  .name {
+    margin-top: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+    color: #222;
+  }
+
+  /* Анимация карточек */
+  @keyframes fallAndGlow {
+    0% {
+      opacity: 0;
+      transform: translateY(-50px) scale(0.8);
+      box-shadow: 0 0 0 transparent;
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      box-shadow: 0 0 20px var(--glow-color, #ffd700) inset;
+    }
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 40px var(--glow-color, #ffd700);
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>✨🎄 С Новым Годом! Время волшебных карт! 🎄✨</h1>
+
+<button id="draw-button" onclick="drawCard()">Выпасть карту</button>
+
+<div id="cards-container"></div>
+
+<script>
+  // Создаем снежинки
+  function createSnowflakes() {
+    // Большие снежинки
+    for(let i=0; i<100; i++) {
+      const snow = document.createElement('div');
+      snow.className = 'snowflake';
+      snow.innerHTML = '&#10052;';
+      snow.style.left = Math.random() * window.innerWidth + 'px';
+      snow.style.fontSize = (10 + Math.random() * 20) + 'px';
+      snow.style.animationDuration = (5 + Math.random() * 10) + 's';
+      snow.style.opacity = Math.random();
+      document.body.appendChild(snow);
+    }
+    // Маленькие кружащие снежинки
+    for(let i=0; i<150; i++) {
+      const tiny = document.createElement('div');
+      tiny.className = 'tiny-snow';
+      tiny.innerHTML = '&#10052;';
+      tiny.style.left = Math.random() * window.innerWidth + 'px';
+      tiny.style.top = Math.random() * window.innerHeight + 'px';
+      tiny.style.fontSize = (2 + Math.random() * 6) + 'px';
+      tiny.style.animationDuration = (2 + Math.random() * 2) + 's';
+      tiny.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      document.body.appendChild(tiny);
+    }
+  }
+
+  createSnowflakes();
+
+  // Отслеживание движения курсора для кружения снежинок
+  document.addEventListener('mousemove', (e) => {
+    document.querySelectorAll('.tiny-snow').forEach(snow => {
+      const rect = snow.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width/2);
+      const dy = e.clientY - (rect.top + rect.height/2);
+      snow.style.transform = 'translate(' + dx/40 + 'px,' + dy/40 + 'px) rotate(' + (parseFloat(snow.style.transform.replace(/[^-?\d.]/g,'')) || 0) + 'deg)';
+    });
+  });
+
+  // Массив карт
+  const cards = [
+    { name: 'Звездная карта', img: 'images/star.png', rarity: 'legendary' },
+    { name: 'Новогодняя карта', img: 'images/newyear.png', rarity: 'mythic' },
+    { name: 'Редкая карта', img: 'images/rare.png', rarity: 'rare' },
+    { name: 'Обычная карта', img: 'images/common.png', rarity: 'common' },
+  ];
+
+  function getGlowColor(rarity) {
+    switch (rarity) {
+      case 'legendary': return '#ffd700';
+      case 'mythic': return '#ff69b4';
+      case 'rare': return '#1e90ff';
+      case 'common': return '#aaa';
+      default: return '#fff';
+    }
+  }
+
+  function drawCard() {
+    const rand = Math.random();
+    let selectedCard;
+
+    if (rand < 0.01) {
+      selectedCard = cards.find(c => c.rarity === 'legendary');
+    } else if (rand < 0.05) {
+      selectedCard = cards.find(c => c.rarity === 'mythic');
+    } else if (rand < 0.20) {
+      selectedCard = cards.find(c => c.rarity === 'rare');
+    } else {
+      selectedCard = cards.find(c => c.rarity === 'common');
+    }
+
+    const container = document.getElementById('cards-container');
+
+    const cardDiv = document.createElement('div');
+    cardDiv.className = 'card';
+    const glowColor = getGlowColor(selectedCard.rarity);
+    cardDiv.style.setProperty('--glow-color', glowColor);
+
+    const img = document.createElement('img');
+    img.src = selectedCard.img;
+    img.alt = selectedCard.name;
+
+    const nameLabel = document.createElement('div');
+    nameLabel.className = 'name';
+    nameLabel.innerText = selectedCard.name;
+
+    cardDiv.appendChild(img);
+    cardDiv.appendChild(nameLabel);
+
+    container.appendChild(cardDiv);
+  }
+</script>
+
+</body>
+</html>
